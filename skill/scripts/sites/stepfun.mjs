@@ -1,6 +1,6 @@
 export default {
   id: 'stepfun',
-  priority: 10,
+  priority: 12,
   name: '阶跃 AI',
   url: 'https://www.stepfun.com/chats/new',
   newChatUrl: 'https://www.stepfun.com/chats/new',

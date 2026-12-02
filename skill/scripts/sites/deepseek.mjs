@@ -1,6 +1,6 @@
 export default {
   id: 'deepseek',
-  priority: 9,
+  priority: 10,
   name: 'DeepSeek',
   url: 'https://chat.deepseek.com/',
   freshClick: true,

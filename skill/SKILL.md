@@ -45,8 +45,8 @@ ego-browser nodejs -e "await import('file:///<任务文件绝对路径>')"
 
 ## 选站与配置
 
-- 默认 `perplexity`、`chatgpt`、`gemini`；`sites: 'all'` 跑全部 14 个（覆盖性验收，较慢）。
-- 可选站点 id：`perplexity` `chatgpt` `gemini` `grok` `muse` `claude` `doubao` `qwen` `deepseek` `stepfun` `zai` `hunyuan` `mimo` `kimi`。
+- 默认 `perplexity`、`chatgpt`、`gemini`；`sites: 'all'` 跑全部 19 个（覆盖性验收，较慢）。
+- 可选站点 id：`perplexity` `chatgpt` `gemini` `grok` `muse` `claude` `doubao` `qwen` `qianwen` `deepseek` `stepfun-studio` `stepfun` `zai` `chatglm` `hunyuan` `yuanbao` `mimo` `kimi` `minimax`。
 - 可选参数（一般不用填）：`stableMs`（文本稳定窗口，默认 3000ms，越长越保守）、`batch`（每批并发站点数 1–5，默认 5）、`task`（TaskSpace 名，默认自动生成）、`finish:false`（不关闭 TaskSpace，供下一轮接着排查）。
 - 临时覆盖：`sites` 数组、`outDir`、`waitMs`（每站等待上限，默认 150000ms）。
 - 站点 URL / 优先级 / 新会话 / 档位 / 抓取细节在 `scripts/sites/<id>.mjs`；改某个站点只改它的文件，注册表 `scripts/sites/index.mjs` 管顺序。

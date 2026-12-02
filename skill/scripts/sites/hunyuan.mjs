@@ -1,6 +1,6 @@
 export default {
   id: 'hunyuan',
-  priority: 12,
+  priority: 15,
   name: '腾讯混元',
   url: 'https://aistudio.tencent.com/',
   freshClick: true,

@@ -425,7 +425,7 @@ export const getAnswerFn = (cfg) => {
   // Do not filter on "support." (it appears in legit paths like
   // java-se-support-roadmap.html) or on tracking params like
   // ?utm_source=chatgpt.com; strip utm_* before deciding.
-  const badLink = /(chatgpt\.com|perplexity\.ai|cloudflare|google\.com|apple\.com|microsoft\.com|doubao\.com|kimi\.com|aistudio\.tencent\.com|privacy|terms|cookie|consent|policies|beian|about)/i;
+  const badLink = /(chatgpt\.com|perplexity\.ai|cloudflare|google\.com|apple\.com|microsoft\.com|doubao\.com|kimi\.com|aistudio\.tencent\.com|stepfun\.com|minimax\.cn|privacy|terms|cookie|consent|policies|beian|about)/i;
   const cleanUrl = (u) => {
     try {
       const x = new URL(u);
