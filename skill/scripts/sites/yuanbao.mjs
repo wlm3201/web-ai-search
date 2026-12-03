@@ -1,6 +1,5 @@
 export default {
   id: 'yuanbao',
-  priority: 16,
   name: '腾讯元宝',
   url: 'https://yuanbao.tencent.com/chat/',
   freshSel: '[class*="yb-new-chat-entry__item"]',

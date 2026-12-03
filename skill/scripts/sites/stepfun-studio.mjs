@@ -1,6 +1,5 @@
 export default {
   id: 'stepfun-studio',
-  priority: 11,
   name: '阶跃 Studio',
   url: 'https://studio.stepfun.com/',
   freshClick: true,

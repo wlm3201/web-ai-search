@@ -1,6 +1,5 @@
 export default {
   id: 'claude',
-  priority: 6,
   name: 'Claude',
   url: 'https://claude.ai/new',
   newChatUrl: 'https://claude.ai/new',

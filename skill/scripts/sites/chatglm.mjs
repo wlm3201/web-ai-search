@@ -1,6 +1,5 @@
 export default {
   id: 'chatglm',
-  priority: 14,
   name: '智谱清言',
   url: 'https://chatglm.cn/',
   freshClick: true,

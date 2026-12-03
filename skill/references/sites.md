@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | Perplexity | `https://www.perplexity.ai/` | 首页即新会话 | 默认联网，无开关 | 来源卡片多，正文回退时按「个来源 / 提出后续问题 / Cookie 政策」截断 |
 | ChatGPT | `https://chatgpt.com/` | 侧栏「新聊天」 | 工具菜单里选「网页搜索」 | 工具菜单可能往输入框插入标签，发送前清空编辑器；正文回退抓取 |
+| Google AI Studio | `https://aistudio.google.com/prompts/new_chat` | URL 直达（`newChatUrl`） | Grounding with Google Search 默认已开（勿点 Remove X） | Enter 只换行不发送，`sendKey:'Control+Enter'` 提交；Thinking level 走 `clickSequence` 点 Low（mat-select 默认 High）；答案头 `edit more_vert Model HH:MM` 前缀与尾部 `thumb_up / Google AI models may make mistakes` 后面板 UI 已由引擎通用清洗 |
 | Gemini | `https://gemini.google.com/app` | URL 直达 | 工具按钮 | 页脚/订阅 UI 可能混入，按尾部标记截断 |
 | Grok | `https://grok.com/` | 首页即新会话 | 自动实时检索 | 首访可能有 CF 挑战，真点复选框；若确实遇到挑战则改为串行，已通过后可随批量模板并发 |
 | Muse | `https://muse.ai/` | 侧栏「新旁聊」（异步渲染，需等待按钮出现） | 联网能力未确认 | 输入框 `textarea[placeholder="消息"]`；侧栏「搜索」是站内搜索，别当联网开关 |

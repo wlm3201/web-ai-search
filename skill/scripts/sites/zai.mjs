@@ -1,6 +1,5 @@
 export default {
   id: 'zai',
-  priority: 13,
   name: 'Z.ai',
   url: 'https://zchat.z.ai/',
   newChatUrl: 'https://zchat.z.ai/',

@@ -1,8 +1,11 @@
-// Site registry: array order is call priority. One file per site under sites/.
-// Model families are grouped studio (primary) + product (lower-priority
-// substitute): qwen/qianwen, stepfun-studio/stepfun, zai/chatglm, hunyuan/yuanbao.
+// Site registry. Call priority lives in ./priority.mjs — one ordered id list is
+// the single source of truth. One config file per site under sites/ (no
+// priority numbers there); each exported site gets `priority` stamped from its
+// position in that list. Import order here does not matter.
+import priority from './priority.mjs';
 import perplexity from './perplexity.mjs';
 import chatgpt from './chatgpt.mjs';
+import geminiStudio from './gemini-studio.mjs';
 import gemini from './gemini.mjs';
 import grok from './grok.mjs';
 import muse from './muse.mjs';
@@ -21,18 +24,49 @@ import mimo from './mimo.mjs';
 import kimi from './kimi.mjs';
 import minimax from './minimax.mjs';
 
-export const sites = [
-  perplexity, chatgpt, gemini, grok, muse, claude, doubao, qwen,
-  qianwen, deepseek, stepfunStudio, stepfun, zai, chatglm, hunyuan, yuanbao,
-  mimo, kimi, minimax,
-];
+const configs = {
+  perplexity,
+  chatgpt,
+  'gemini-studio': geminiStudio,
+  gemini,
+  grok,
+  muse,
+  claude,
+  doubao,
+  qwen,
+  qianwen,
+  deepseek,
+  'stepfun-studio': stepfunStudio,
+  stepfun,
+  zai,
+  chatglm,
+  hunyuan,
+  yuanbao,
+  mimo,
+  kimi,
+  minimax,
+};
 
-export const siteIds = sites.map(s => s.id);
+for (const [key, cfg] of Object.entries(configs)) {
+  if (cfg.id !== key) throw new Error(`site config id mismatch: key "${key}" vs id "${cfg.id}"`);
+}
+const unknown = priority.filter((id) => !configs[id]);
+const unordered = Object.keys(configs).filter((id) => !priority.includes(id));
+const duplicated = priority.filter((id, i) => priority.indexOf(id) !== i);
+if (unknown.length || unordered.length || duplicated.length) {
+  throw new Error(
+    `sites registry mismatch — unknown: ${unknown}; unordered: ${unordered}; duplicated: ${duplicated}`,
+  );
+}
+
+export const sites = priority.map((id, i) => ({ ...configs[id], priority: i + 1 }));
+
+export const siteIds = sites.map((s) => s.id);
 
 export function resolveSites(selection) {
   if (!selection || selection === 'all' || (Array.isArray(selection) && !selection.length)) return sites.slice();
   const wanted = Array.isArray(selection) ? selection : [selection];
-  return sites.filter(s => wanted.includes(s.id));
+  return sites.filter((s) => wanted.includes(s.id));
 }
 
 export function applyOverrides(site, run = {}) {

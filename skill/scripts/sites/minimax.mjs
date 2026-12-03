@@ -1,6 +1,5 @@
 export default {
   id: 'minimax',
-  priority: 19,
   name: 'MiniMax Code',
   url: 'https://agent.minimax.cn/',
   freshClick: true,

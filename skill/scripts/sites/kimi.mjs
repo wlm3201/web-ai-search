@@ -1,6 +1,5 @@
 export default {
   id: 'kimi',
-  priority: 18,
   name: 'Kimi',
   url: 'https://kimi.moonshot.cn/',
   newChatUrl: 'https://www.kimi.com/?chat_enter_method=new_chat',

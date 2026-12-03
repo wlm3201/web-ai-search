@@ -15,7 +15,7 @@ npx web-ai-search doctor
 
 This copies the skill to `~/.agents/skills/web-ai-search/` — the same user-level skills directory ego lite uses for its `ego-browser` skill, so any agent that reads `~/.agents/skills` can pick it up. Then:
 
-1. In ego lite, log in to the AI sites you want to use. Each site has its own file under `<skill>/scripts/sites/<id>.mjs`; `<skill>/scripts/sites/index.mjs` sets the call priority.
+1. In ego lite, log in to the AI sites you want to use. Each site has its own file under `<skill>/scripts/sites/<id>.mjs`; `<skill>/scripts/sites/priority.mjs` sets the call priority (one ordered id list).
 2. Read `<skill>/SKILL.md`. It documents the single `search()` call; everything else is optional deep-dive.
 3. Use **ego lite** as the browser backend (the only supported backend).
 
@@ -36,8 +36,9 @@ skill/SKILL.md                    single search() API, results, site selection
 skill/scripts/search.mjs          the only entry point: search({ prompt, sites?, ... })
 skill/scripts/engine.mjs          generic browser engine (CF, toggles, send, wait, extract)
 skill/scripts/ego_ask_lib.mjs     backward-compat re-export of engine.mjs
-skill/scripts/sites/<id>.mjs      one config file per AI site (URL, priority, controls)
-skill/scripts/sites/index.mjs     site registry and call priority
+skill/scripts/sites/<id>.mjs      one config file per AI site (URL, controls)
+skill/scripts/sites/priority.mjs  call priority: one ordered site-id list
+skill/scripts/sites/index.mjs     site registry (order derived from priority.mjs)
 skill/scripts/ego_*_example.mjs   back-compat wrappers around search()
 skill/scripts/ensure_proxy.py     optional proxy check
 skill/references/sites.md         per-site controls and pitfalls (deep dive)

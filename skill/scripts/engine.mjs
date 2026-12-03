@@ -166,8 +166,8 @@ const answerText = (cfg) => {
   const body = document.body ? document.body.innerText : '';
   const idx = body.lastIndexOf(cfg.prompt);
   let tail = idx >= 0 ? body.slice(idx + cfg.prompt.length) : body.slice(-5000);
-  tail = tail.replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
-  const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS'];
+  tail = tail.replace(/^\s*(?:(?:edit|more_vert|auto_awesome|keyboard_arrow_down|expand_more|close|Thought|Model\s+\d{1,2}:\d{2})[\s\n]+)+/i, '').replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
+  const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS', 'thumb_up', 'Google AI models may make mistakes'];
   let cut = tail.length;
   for (const m of marks) { const i = tail.indexOf(m); if (i > 40 && i < cut) cut = i; }
   return tail.slice(0, cut).trim();
@@ -230,12 +230,29 @@ const checkDone = (cfg) => {
       const last = cand[cand.length - 1];
       tail = last ? (last.innerText || '').trim() : '';
     }
-    tail = tail.replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
-    const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS'];
+    tail = tail.replace(/^\s*(?:(?:edit|more_vert|auto_awesome|keyboard_arrow_down|expand_more|close|Thought|Model\s+\d{1,2}:\d{2})[\s\n]+)+/i, '').replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
+    const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS', 'thumb_up', 'Google AI models may make mistakes'];
     let cut = tail.length;
     for (const m of marks) { const i = tail.indexOf(m); if (i > 40 && i < cut) cut = i; }
     let out = tail.slice(0, cut).trim();
     out = out.split('\n').filter((l, i, arr) => !(i >= arr.length - 6 && l.trim().length <= 6 && /^(消息|发送|快速|进阶|复制|分享|Muse|登录|注册|Claude|Kimi)$/i.test(l.trim()))).join('\n').trim();
+    // Material-icon ligature lines (AI Studio/Gemini-style chrome) never carry content.
+    const iconRe = /^(edit|more_vert|auto_awesome|keyboard_arrow_down|expand_more|expand_less|content_copy|download|close|search|info|language|thumb_up|thumb_down|copy|open_in_new|add_circle|key_off|widgets|mic|keyboard_return|design_services|compare_arrows|notifications|share|code|Bash)$/i;
+    out = out.split('\n').filter(l => !iconRe.test(l.trim())).join('\n').trim();
+    // Trailing source-chip block: short non-Chinese rows (bare domains,
+    // "site:..." queries, query-word rows) with no end punctuation. Only drop
+    // when the block really contains chip rows, so real answer tails survive.
+    const rows = out.split('\n');
+    const hasHan = (t) => /\p{Script=Han}/u.test(t);
+    const cmdLine = (t) => /^(nvm|npm|npx|pnpm|yarn|pip|pip3|apt|brew|git|curl|wget|sudo|cd|docker|python|node|mvn|gradle|cargo|go|dotnet|powershell|bash|sh|zsh|make|gcc|java|javac|ruby|php|perl|deno|bun)\s/i.test(t);
+    const coreJunk = (t) => !t || iconRe.test(t) || /^site:/i.test(t)
+      || (t.length < 60 && !hasHan(t) && /^[\w-]+(\.[\w-]+)+\b/.test(t));
+    const softJunk = (t) => t.length > 0 && t.length < 70 && !hasHan(t) && !cmdLine(t)
+      && !/[.!?。！？;；:：)）\]」』"']$/.test(t);
+    let end = rows.length;
+    while (end > 8 && (coreJunk(rows[end - 1].trim()) || softJunk(rows[end - 1].trim()))) end--;
+    const tailRun = rows.slice(end).map((r) => r.trim());
+    if (tailRun.some(coreJunk)) out = rows.slice(0, end).join('\n').trim();
     const stripThinking = (t) => {
       const starts = [/已深度思考（用时[^）]*）/, /已思考（用时[^）]*）/, /思考过程[:：]?/, /已使用 web_search/, /搜索到 \d+ 个网页/, /搜索 \d+ 个网页/, /使用 \d+ 个工具/, /工作了 \d+s/, /Thinking\.\.\./i, /Reasoning[:：]?/i, /探索 \d+ 次文件/, /抓取网页/, /已读取/, /搜索结果已经指向/, /思考 TPS/, /输出 TPS/, /计划[:：]/];
       let s0 = -1;
@@ -364,12 +381,29 @@ export const getAnswerFn = (cfg) => {
       const last = cand[cand.length - 1];
       tail = last ? (last.innerText || '').trim() : '';
     }
-    tail = tail.replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
-    const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS'];
+    tail = tail.replace(/^\s*(?:(?:edit|more_vert|auto_awesome|keyboard_arrow_down|expand_more|close|Thought|Model\s+\d{1,2}:\d{2})[\s\n]+)+/i, '').replace(/^\s*(ChatGPT 说|助手|回答|Assistant|AI)[:：]?\s*/i, '');
+    const marks = ['ChatGPT 可能会出错', '回答已完成', '重新生成', '复制代码', '可能会出错。请核查', '最新一条回复', '提出后续问题', 'Cookie 政策', 'Pro 已启用', '追问', '相关问题', '由 Step', '内容由AI生成', '以上内容均由', '继续问，消息会排队发送', '和Kimi聊天的人太多了', '探索灵感', '模型介绍', '选择项目', '输入消息', '发送消息', '登录/注册', '我知道了', '去升级', '思考 TPS', '输出 TPS', 'thumb_up', 'Google AI models may make mistakes'];
     let cut = tail.length;
     for (const m of marks) { const i = tail.indexOf(m); if (i > 40 && i < cut) cut = i; }
     let out = tail.slice(0, cut).trim();
     out = out.split('\n').filter((l, i, arr) => !(i >= arr.length - 6 && l.trim().length <= 6 && /^(消息|发送|快速|进阶|复制|分享|Muse|登录|注册|Claude|Kimi)$/i.test(l.trim()))).join('\n').trim();
+    // Material-icon ligature lines (AI Studio/Gemini-style chrome) never carry content.
+    const iconRe = /^(edit|more_vert|auto_awesome|keyboard_arrow_down|expand_more|expand_less|content_copy|download|close|search|info|language|thumb_up|thumb_down|copy|open_in_new|add_circle|key_off|widgets|mic|keyboard_return|design_services|compare_arrows|notifications|share|code|Bash)$/i;
+    out = out.split('\n').filter(l => !iconRe.test(l.trim())).join('\n').trim();
+    // Trailing source-chip block: short non-Chinese rows (bare domains,
+    // "site:..." queries, query-word rows) with no end punctuation. Only drop
+    // when the block really contains chip rows, so real answer tails survive.
+    const rows = out.split('\n');
+    const hasHan = (t) => /\p{Script=Han}/u.test(t);
+    const cmdLine = (t) => /^(nvm|npm|npx|pnpm|yarn|pip|pip3|apt|brew|git|curl|wget|sudo|cd|docker|python|node|mvn|gradle|cargo|go|dotnet|powershell|bash|sh|zsh|make|gcc|java|javac|ruby|php|perl|deno|bun)\s/i.test(t);
+    const coreJunk = (t) => !t || iconRe.test(t) || /^site:/i.test(t)
+      || (t.length < 60 && !hasHan(t) && /^[\w-]+(\.[\w-]+)+\b/.test(t));
+    const softJunk = (t) => t.length > 0 && t.length < 70 && !hasHan(t) && !cmdLine(t)
+      && !/[.!?。！？;；:：)）\]」』"']$/.test(t);
+    let end = rows.length;
+    while (end > 8 && (coreJunk(rows[end - 1].trim()) || softJunk(rows[end - 1].trim()))) end--;
+    const tailRun = rows.slice(end).map((r) => r.trim());
+    if (tailRun.some(coreJunk)) out = rows.slice(0, end).join('\n').trim();
     const stripThinking = (t) => {
       const starts = [/已深度思考（用时[^）]*）/, /已思考（用时[^）]*）/, /思考过程[:：]?/, /已使用 web_search/, /搜索到 \d+ 个网页/, /搜索 \d+ 个网页/, /使用 \d+ 个工具/, /工作了 \d+s/, /Thinking\.\.\./i, /Reasoning[:：]?/i, /探索 \d+ 次文件/, /抓取网页/, /已读取/, /搜索结果已经指向/, /思考 TPS/, /输出 TPS/, /计划[:：]/];
       let s0 = -1;
@@ -428,7 +462,7 @@ export const getAnswerFn = (cfg) => {
   const badLink = /(chatgpt\.com|perplexity\.ai|cloudflare|google\.com|apple\.com|microsoft\.com|doubao\.com|kimi\.com|aistudio\.tencent\.com|stepfun\.com|minimax\.cn|privacy|terms|cookie|consent|policies|beian|about)/i;
   const cleanUrl = (u) => {
     try {
-      const x = new URL(u);
+      const x = new URL(String(u).replace(/(?:\[\d{1,2}\])+$/, '').replace(/[\.,;:!?。！？、，]+$/, ''));
       for (const k of [...x.searchParams.keys()]) if (/^utm_/i.test(k)) x.searchParams.delete(k);
       return x.toString().replace(/\?$/, '');
     } catch (_) { return u; }
@@ -442,11 +476,11 @@ export const getAnswerFn = (cfg) => {
     .map(a => cleanUrl(a.href))
     .filter(okUrl);
   let links = [...new Set(rawLinks)].slice(-12);
-  const textLinks = [...new Set((text.match(/https?:\/\/[^\s<>"')]+/g) || []))]
+  const textLinks = [...new Set((text.match(/https?:\/\/[^\s<>"'）\[\]（），。、；：！？]+/g) || []))]
     .map(cleanUrl).filter(okUrl);
   if (!links.length) links = textLinks.slice(0, 8);
   const bodyText = document.body ? document.body.innerText : '';
-  const bodyLinks = [...new Set((bodyText.match(/https?:\/\/[^\s<>"')]+/g) || []))]
+  const bodyLinks = [...new Set((bodyText.match(/https?:\/\/[^\s<>"'）\[\]（），。、；：！？]+/g) || []))]
     .map(cleanUrl).filter(okUrl);
   // Fallback: some sites render sources as collapsed cards or name-only chips
   // with no visible URL. Match anchors whose text or data attributes mention a
@@ -714,7 +748,7 @@ export async function ask(page, site) {
       return { chars: t.length, head: t.slice(0, 50) };
     });
     if (r.typed.chars < 10) { r.status = 'typing-failed'; return r; }
-    await page.keyboard.press('Enter');
+    await page.keyboard.press(site.sendKey || 'Enter');
     r.sent = true;
     if (site.sendRetry) {
       const before = await page.evaluate(() => ({ url: location.href, len: document.body ? document.body.innerText.length : 0 }));
@@ -724,7 +758,7 @@ export async function ask(page, site) {
         stop: [...document.querySelectorAll('button,[role="button"]')].some(e => e.getBoundingClientRect().width > 0 && /停止|暂停生成|Stop generating/i.test((e.getAttribute('aria-label') || e.innerText || ''))),
       }));
       if (after.url === before.url && after.len <= before.len + 20 && !after.stop) {
-        await page.keyboard.press('Enter');
+        await page.keyboard.press(site.sendKey || 'Enter');
         r.sendRetry = true;
         await page.waitForTimeout(900);
       }

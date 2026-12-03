@@ -1,6 +1,5 @@
 export default {
   id: 'mimo',
-  priority: 17,
   name: 'MiMo',
   url: 'https://aistudio.xiaomimimo.com/#/',
   freshClick: true,
